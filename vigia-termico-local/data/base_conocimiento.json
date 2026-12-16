@@ -1,0 +1,74 @@
+[
+ {
+  "id": "K01",
+  "tema": "umbral",
+  "regla": "Temperatura de tablero > 70 °C = ALARMA (umbral duro).",
+  "fuente": "Proyecto integrador CDatos, sección de reglas de negocio"
+ },
+ {
+  "id": "K02",
+  "tema": "regla del árbol",
+  "regla": "Promedio 5 min > ≈60 °C y corriente promedio > ≈81 A = RIESGO (árbol de decisión).",
+  "fuente": "Proyecto integrador CDatos, modelo de árbol"
+ },
+ {
+  "id": "K03",
+  "tema": "modelo",
+  "regla": "La regla del árbol tiene 11.6 % de precisión: es aviso temprano, no certeza.",
+  "fuente": "Proyecto integrador CDatos, evaluación"
+ },
+ {
+  "id": "K04",
+  "tema": "faltantes",
+  "regla": "Dato faltante: se arrastra la última lectura válida y se cuenta en 'faltantes'.",
+  "fuente": "Diseño Vigía Térmico V2"
+ },
+ {
+  "id": "K05",
+  "tema": "verificar sensor",
+  "regla": "Corriente > 200 A o carga > 100 % = VERIFICAR_SENSOR; no se interpreta como calentamiento.",
+  "fuente": "Diseño Vigía Térmico V2"
+ },
+ {
+  "id": "K06",
+  "tema": "entrada malformada",
+  "regla": "Lectura no numérica se rechaza con motivo y se registra; nunca se adivina.",
+  "fuente": "Diseño Vigía Térmico V2"
+ },
+ {
+  "id": "K07",
+  "tema": "deduplicación",
+  "regla": "Un incidente por circuito cada 30 min.",
+  "fuente": "Diseño Vigía Térmico V2"
+ },
+ {
+  "id": "K08",
+  "tema": "autonomía",
+  "regla": "El sistema no corta, no energiza ni toca protecciones.",
+  "fuente": "Proyecto Integrador M05–M08"
+ },
+ {
+  "id": "K09",
+  "tema": "falla segura",
+  "regla": "Ante duda o falla técnica se escala a una persona.",
+  "fuente": "Proyecto Integrador M05–M08"
+ },
+ {
+  "id": "K10",
+  "tema": "aprobación",
+  "regla": "Toda orden enviada a mantenimiento requiere aprobación del supervisor.",
+  "fuente": "Diseño Vigía Térmico"
+ },
+ {
+  "id": "K11",
+  "tema": "inspección",
+  "regla": "La orden de inspección la ejecuta personal calificado con EPP.",
+  "fuente": "Diseño Vigía Térmico"
+ },
+ {
+  "id": "K12",
+  "tema": "clima",
+  "regla": "El clima ambiente es contexto, no causa demostrada.",
+  "fuente": "Diseño Vigía Térmico"
+ }
+]

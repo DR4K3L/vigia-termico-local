@@ -1,0 +1,22 @@
+# Llaves y secretos
+.env
+*.env
+!.env.example
+# Modelo, servidor y paquetes (se descargan o generan según el README)
+models/
+ovms/
+ovms_windows.zip
+dist/
+*.zip
+# Estado local, salidas y logs
+data/checkpoints.sqlite*
+data/vigia_local.sqlite*
+data/ordenes_local.csv
+data/bandeja_salida.txt
+logs/
+evaluacion/salidas_*/
+__pycache__/
+.venv/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/

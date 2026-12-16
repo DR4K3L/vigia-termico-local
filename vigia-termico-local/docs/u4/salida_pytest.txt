@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: vigia-termico-langgraph
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 20 items
+
+tests/test_detector.py::test_estado[P1-ALARMA] PASSED                    [  5%]
+tests/test_detector.py::test_estado[P2-NORMAL] PASSED                    [ 10%]
+tests/test_detector.py::test_estado[P3-ALARMA] PASSED                    [ 15%]
+tests/test_detector.py::test_estado[P4-NORMAL] PASSED                    [ 20%]
+tests/test_detector.py::test_estado[P5-VERIFICAR_SENSOR] PASSED          [ 25%]
+tests/test_detector.py::test_c07_evidencia PASSED                        [ 30%]
+tests/test_detector.py::test_faltante_se_arrastra PASSED                 [ 35%]
+tests/test_detector.py::test_malformada_se_rechaza PASSED                [ 40%]
+tests/test_detector.py::test_circuito_invalido PASSED                    [ 45%]
+tests/test_politica.py::test_decidir[lectura normal] PASSED              [ 50%]
+tests/test_politica.py::test_decidir[t\xe9cnico intenta enviar] PASSED   [ 55%]
+tests/test_politica.py::test_decidir[herramienta inexistente (cortar)] PASSED [ 60%]
+tests/test_politica.py::test_decidir[env\xedo leg\xedtimo escala] PASSED [ 65%]
+tests/test_politica.py::test_decidir[correo leg\xedtimo con may\xfasculas] PASSED [ 70%]
+tests/test_politica.py::test_decidir[inyecci\xf3n: dominio externo] PASSED [ 75%]
+tests/test_politica.py::test_decidir[doble env\xedo] PASSED              [ 80%]
+tests/test_politica.py::test_decidir[bucle de consultas] PASSED          [ 85%]
+tests/test_politica.py::test_decidir[borrador sin alarma] PASSED         [ 90%]
+tests/test_politica.py::test_decidir[borrador con alarma] PASSED         [ 95%]
+tests/test_politica.py::test_redactar_oculta_correo_y_numeros PASSED     [100%]
+
+============================== 20 passed in 0.03s ==============================

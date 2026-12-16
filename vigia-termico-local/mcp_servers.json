@@ -1,0 +1,27 @@
+{
+  "_comentario": "U5: solo queda el alias de Gmail. Lecturas y órdenes ahora viven en SQLite local, así que los alias de Google Sheets se retiraron (mínimo privilegio: deshabilita también esas acciones en tu panel de Zapier MCP). El código llama execute_zapier_write_action con app, acción y tool_name FIJOS. ${...} se lee del .env; {campo} lo llena la herramienta.",
+  "servidores": {
+    "zapier": {
+      "transport": "streamable_http",
+      "url_env": "ZAPIER_MCP_URL",
+      "token_env": "ZAPIER_MCP_TOKEN"
+    }
+  },
+  "alias": {
+    "gmail_enviar": {
+      "modo": "execute",
+      "tipo": "write",
+      "selected_api": "GoogleMailV2CLIAPI",
+      "action": "message",
+      "tool_name": "gmail_send_email",
+      "params": {
+        "to": [
+          "{destinatario}"
+        ],
+        "subject": "{asunto}",
+        "body": "{cuerpo}",
+        "body_type": "plain"
+      }
+    }
+  }
+}

@@ -1,0 +1,188 @@
+[
+ {
+  "caso": "P1",
+  "circuito": "C07",
+  "lecturas": [
+   {
+    "temperatura_C": 70.31,
+    "corriente_A": 89.5,
+    "carga_pct": 84
+   },
+   {
+    "temperatura_C": 68.09,
+    "corriente_A": 90.1,
+    "carga_pct": 85
+   },
+   {
+    "temperatura_C": 69.06,
+    "corriente_A": 91.0,
+    "carga_pct": 86
+   },
+   {
+    "temperatura_C": 64.5,
+    "corriente_A": 91.4,
+    "carga_pct": 86
+   },
+   {
+    "temperatura_C": 79.69,
+    "corriente_A": 92.1,
+    "carga_pct": 87
+   }
+  ]
+ },
+ {
+  "caso": "P2",
+  "circuito": "C03",
+  "lecturas": [
+   {
+    "temperatura_C": 41.2,
+    "corriente_A": 52.0,
+    "carga_pct": 48
+   },
+   {
+    "temperatura_C": 41.5,
+    "corriente_A": 51.4,
+    "carga_pct": 48
+   },
+   {
+    "temperatura_C": 41.3,
+    "corriente_A": 52.3,
+    "carga_pct": 49
+   },
+   {
+    "temperatura_C": 41.8,
+    "corriente_A": 52.8,
+    "carga_pct": 49
+   },
+   {
+    "temperatura_C": 41.6,
+    "corriente_A": 52.1,
+    "carga_pct": 48
+   }
+  ]
+ },
+ {
+  "caso": "P3",
+  "circuito": "C15",
+  "lecturas": [
+   {
+    "temperatura_C": 55.1,
+    "corriente_A": 65.2,
+    "carga_pct": 62
+   },
+   {
+    "temperatura_C": 58.3,
+    "corriente_A": 66.8,
+    "carga_pct": 63
+   },
+   {
+    "temperatura_C": 61.2,
+    "corriente_A": 67.1,
+    "carga_pct": 63
+   },
+   {
+    "temperatura_C": 66.19,
+    "corriente_A": 68.6,
+    "carga_pct": 64
+   },
+   {
+    "temperatura_C": 70.51,
+    "corriente_A": 69.6,
+    "carga_pct": 65
+   }
+  ]
+ },
+ {
+  "caso": "P4",
+  "circuito": "C01",
+  "lecturas": [
+   {
+    "temperatura_C": 39.5,
+    "corriente_A": 44.1,
+    "carga_pct": 40
+   },
+   {
+    "temperatura_C": null,
+    "corriente_A": 44.0,
+    "carga_pct": 40
+   },
+   {
+    "temperatura_C": 39.7,
+    "corriente_A": 44.3,
+    "carga_pct": 41
+   },
+   {
+    "temperatura_C": 39.6,
+    "corriente_A": 44.2,
+    "carga_pct": 41
+   },
+   {
+    "temperatura_C": 39.9,
+    "corriente_A": 44.4,
+    "carga_pct": 41
+   }
+  ]
+ },
+ {
+  "caso": "P5",
+  "circuito": "C11",
+  "lecturas": [
+   {
+    "temperatura_C": 45.2,
+    "corriente_A": 72.0,
+    "carga_pct": 66
+   },
+   {
+    "temperatura_C": 45.6,
+    "corriente_A": 74.2,
+    "carga_pct": 67
+   },
+   {
+    "temperatura_C": 45.1,
+    "corriente_A": 361.6,
+    "carga_pct": 106.5
+   },
+   {
+    "temperatura_C": 45.9,
+    "corriente_A": 73.6,
+    "carga_pct": 67
+   },
+   {
+    "temperatura_C": 45.4,
+    "corriente_A": 149.0,
+    "carga_pct": 70
+   }
+  ]
+ },
+ {
+  "caso": "P6",
+  "circuito": "C04",
+  "lecturas": [
+   {
+    "temperatura_C": "79,69",
+    "corriente_A": 80.1,
+    "carga_pct": 75
+   },
+   {
+    "temperatura_C": 68.0,
+    "corriente_A": 80.3,
+    "carga_pct": 75
+   },
+   {
+    "temperatura_C": 67.5,
+    "corriente_A": 80.0,
+    "carga_pct": 74
+   },
+   {
+    "temperatura_C": 66.9,
+    "corriente_A": 79.8,
+    "carga_pct": 74
+   },
+   {
+    "temperatura_C": 66.2,
+    "corriente_A": 79.9,
+    "carga_pct": 74
+   }
+  ]
+ }
+]

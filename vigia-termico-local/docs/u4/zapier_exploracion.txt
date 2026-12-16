@@ -1,0 +1,449 @@
+===== parámetros de GoogleSheetsV2CLIAPI.add_row =====
+[
+ {
+  "app": "Google Sheets",
+  "selected_api": "GoogleSheetsV2CLIAPI",
+  "connections": {
+   "total": 1,
+   "default": {
+    "id": "029f9519-4f45-8ab2-9049-f0e650662d59",
+    "title": "<correo oculto>"
+   }
+  },
+  "actions": [
+   {
+    "key": "add_row",
+    "name": "Create Spreadsheet Row",
+    "description": "Create a new row in a specific spreadsheet.",
+    "action_type": "write",
+    "tool": "execute_zapier_write_action",
+    "tool_name": "google_sheets_create_spreadsheet_row",
+    "dynamic_properties_depends_on": [
+     "worksheet"
+    ],
+    "params": [
+     {
+      "key": "drive",
+      "label": "Drive",
+      "type": "string",
+      "help_text": "Select the Google Drive location of your spreadsheet. Choose between My Drive or a Shared Drive; the former is the default.",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "timezone",
+      "label": "Use Timezone set up on the spreadsheet to format date values?",
+      "type": "boolean",
+      "help_text": "If true, the timezone set up in the spreadsheet will be used to format the date values.",
+      "default": "false",
+      "choices": [
+       {
+        "key": "false",
+        "label": "False"
+       },
+       {
+        "key": "true",
+        "label": "True"
+       }
+      ],
+      "placeholder": "false",
+      "format": "SELECT"
+     },
+     {
+      "key": "worksheet",
+      "label": "Worksheet",
+      "type": "string",
+      "required": true,
+      "help_text": "Worksheets must have column headers.",
+      "format": "SELECT",
+      "is_dynamic_enum": true,
+      "alters_dynamic_properties": true
+     },
+     {
+      "key": "spreadsheet",
+      "label": "Spreadsheet",
+      "type": "string",
+      "required": true,
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     }
+    ]
+   }
+  ]
+ }
+]
+===== parámetros de GoogleSheetsV2CLIAPI.find_many_rows =====
+[
+ {
+  "app": "Google Sheets",
+  "selected_api": "GoogleSheetsV2CLIAPI",
+  "connections": {
+   "total": 1,
+   "default": {
+    "id": "029f9519-4f45-8ab2-9049-f0e650662d59",
+    "title": "<correo oculto>"
+   }
+  },
+  "actions": [
+   {
+    "key": "find_many_rows",
+    "name": "Lookup Spreadsheet Rows (Advanced)",
+    "description": "Find up to 500 rows based on a column and value as line items.",
+    "action_type": "search",
+    "tool": "execute_zapier_read_action",
+    "tool_name": "google_sheets_lookup_spreadsheet_rows_advanced",
+    "params": [
+     {
+      "key": "drive",
+      "label": "Drive",
+      "type": "string",
+      "help_text": "Select the Google Drive location of your spreadsheet. Choose between My Drive or a Shared Drive; the former is the default.",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "bottom_up",
+      "label": "Search from last row",
+      "type": "boolean",
+      "help_text": "Search from the last row of the spreadsheet up. Select “True” to enable.",
+      "choices": [
+       {
+        "key": "false",
+        "label": "False"
+       },
+       {
+        "key": "true",
+        "label": "True"
+       }
+      ],
+      "format": "SELECT"
+     },
+     {
+      "key": "first_row",
+      "label": "First row",
+      "type": "integer",
+      "help_text": "Optional: Enter the row number to start searching from. Rows above this number are skipped, which is useful for searching only recent rows. Leave blank to search every row. Bottom up does not impact the behavior"
+     },
+     {
+      "key": "row_count",
+      "label": "Row count",
+      "type": "integer",
+      "help_text": "Enter the number of rows you want to retrieve. Maximum of 500 rows.",
+      "default": "10",
+      "placeholder": "10"
+     },
+     {
+      "key": "worksheet",
+      "label": "Worksheet",
+      "type": "string",
+      "required": true,
+      "help_text": "Worksheets must have headers.",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "lookup_key",
+      "label": "Lookup column",
+      "type": "string",
+      "required": true,
+      "help_text": "Select the column you want to search within. The specified lookup value will be compared to values in this column to find a matching row.",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "spreadsheet",
+      "label": "Spreadsheet",
+      "type": "string",
+      "required": true,
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "lookup_value",
+      "label": "Lookup value",
+      "type": "string",
+      "required": true,
+      "help_text": "Enter the value to search for in the lookup column. If looking for empty values, type `[:empty:]` in this field."
+     },
+     {
+      "key": "lookup_key_support",
+      "label": "Supporting lookup column",
+      "type": "string",
+      "help_text": "Optional: Specify an additional column to filter your search. When used, only rows matching both columns will be returned.",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "lookup_value_support",
+      "label": "Supporting lookup value",
+      "type": "string",
+      "help_text": "Enter the value to search for in the supporting lookup column. This value, combined with the lookup value, will be used to find a matching spreadsheet row."
+     }
+    ]
+   }
+  ]
+ }
+]
+===== parámetros de GoogleMailV2CLIAPI.message =====
+[
+ {
+  "app": "Gmail",
+  "selected_api": "GoogleMailV2CLIAPI",
+  "connections": {
+   "total": 1,
+   "default": {
+    "id": "0226f690-51a2-8389-8235-02b5e0e7be5a",
+    "title": "<correo oculto>"
+   }
+  },
+  "actions": [
+   {
+    "key": "message",
+    "name": "Send Email",
+    "description": "Create and send a new email message.",
+    "action_type": "write",
+    "tool": "execute_zapier_write_action",
+    "tool_name": "gmail_send_email",
+    "dynamic_properties_depends_on": [
+     "send_to_groups"
+    ],
+    "params": [
+     {
+      "key": "cc",
+      "label": "Cc",
+      "type": "string",
+      "help_text": "Enter recipient email address(es). Separate multiple addresses with commas or add them individually.",
+      "list": true
+     },
+     {
+      "key": "to",
+      "label": "To",
+      "type": "string",
+      "help_text": "Enter recipient email address(es). Separate multiple addresses with commas or add them individually.",
+      "list": true
+     },
+     {
+      "key": "bcc",
+      "label": "Bcc",
+      "type": "string",
+      "help_text": "Enter recipient email address(es). Separate multiple addresses with commas or add them individually.",
+      "list": true
+     },
+     {
+      "key": "body",
+      "label": "Body",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "file",
+      "label": "Attachments",
+      "type": "file",
+      "help_text": "Add files or paste a public URL.",
+      "list": true
+     },
+     {
+      "key": "from",
+      "label": "From",
+      "type": "string",
+      "help_text": "Default sender is your primary email address. Select an alternative email address or [alias](https://support.google.com/mail/answer/22370?hl=en&sjid=14323162503790105177-NA).",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "subject",
+      "label": "Subject",
+      "type": "string",
+      "required": true
+     },
+     {
+      "key": "reply_to",
+      "label": "Reply To",
+      "type": "string",
+      "help_text": "Specify a single reply address other than your own."
+     },
+     {
+      "key": "body_type",
+      "label": "Body type",
+      "type": "string",
+      "help_text": "Choose to format the body with [HTML](https://www.w3schools.com/html/) or use plain text.",
+      "default": "plain",
+      "choices": [
+       {
+        "key": "plain",
+        "label": "Plain"
+       },
+       {
+        "key": "html",
+        "label": "Html"
+       }
+      ],
+      "placeholder": "plain",
+      "format": "SELECT"
+     },
+     {
+      "key": "from_name",
+      "label": "From Name",
+      "type": "string",
+      "help_text": "Customize the sender's name."
+     },
+     {
+      "key": "label_ids",
+      "label": "Label or mailbox",
+      "type": "string",
+      "placeholder": "Inbox and all labels",
+      "format": "SELECT",
+      "list": true,
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "signature",
+      "label": "Add signature default",
+      "type": "string",
+      "help_text": "Select your [default signature for new emails](https://support.google.com/mail/answer/8395?hl=en&sjid=8854762196819468485-NA#null) to append at the end of your email. If no option appears, set a default signature in Gmail.",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "send_to_groups",
+      "label": "Send message to Google Contacts Group/Label",
+      "type": "boolean",
+      "help_text": "If you want to send the message to a Google Contacts Group/Label, select this option.",
+      "default": "False",
+      "choices": [
+       {
+        "key": "false",
+        "label": "False"
+       },
+       {
+        "key": "true",
+        "label": "True"
+       }
+      ],
+      "placeholder": "False",
+      "format": "SELECT",
+      "alters_dynamic_properties": true
+     },
+     {
+      "key": "signature_delimiter",
+      "label": "Signature delimiter",
+      "type": "boolean",
+      "help_text": "Include the standard \"--\" delimiter before the signature.",
+      "default": "true",
+      "choices": [
+       {
+        "key": "false",
+        "label": "False"
+       },
+       {
+        "key": "true",
+        "label": "True"
+       }
+      ],
+      "placeholder": "true",
+      "format": "SELECT"
+     },
+     {
+      "key": "render_signature_in_html",
+      "label": "Render signature in HTML",
+      "type": "boolean",
+      "help_text": "Keep the selected signature's HTML formatting when the body type is plain.",
+      "default": "false",
+      "choices": [
+       {
+        "key": "false",
+        "label": "False"
+       },
+       {
+        "key": "true",
+        "label": "True"
+       }
+      ],
+      "placeholder": "false",
+      "format": "SELECT"
+     }
+    ]
+   }
+  ]
+ }
+]
+===== pestañas de la hoja (add_row con spreadsheet) =====
+[
+ {
+  "app": "Google Sheets",
+  "selected_api": "GoogleSheetsV2CLIAPI",
+  "connections": {
+   "total": 1,
+   "default": {
+    "id": "029f9519-4f45-8ab2-9049-f0e650662d59",
+    "title": "<correo oculto>"
+   }
+  },
+  "actions": [
+   {
+    "key": "add_row",
+    "name": "Create Spreadsheet Row",
+    "description": "Create a new row in a specific spreadsheet.",
+    "action_type": "write",
+    "tool": "execute_zapier_write_action",
+    "tool_name": "google_sheets_create_spreadsheet_row",
+    "dynamic_properties_depends_on": [
+     "worksheet"
+    ],
+    "params": [
+     {
+      "key": "drive",
+      "label": "Drive",
+      "type": "string",
+      "help_text": "Select the Google Drive location of your spreadsheet. Choose between My Drive or a Shared Drive; the former is the default.",
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     },
+     {
+      "key": "timezone",
+      "label": "Use Timezone set up on the spreadsheet to format date values?",
+      "type": "boolean",
+      "help_text": "If true, the timezone set up in the spreadsheet will be used to format the date values.",
+      "default": "false",
+      "choices": [
+       {
+        "key": "false",
+        "label": "False"
+       },
+       {
+        "key": "true",
+        "label": "True"
+       }
+      ],
+      "placeholder": "false",
+      "format": "SELECT"
+     },
+     {
+      "key": "worksheet",
+      "label": "Worksheet",
+      "type": "string",
+      "required": true,
+      "help_text": "Worksheets must have column headers.",
+      "format": "SELECT",
+      "is_dynamic_enum": true,
+      "alters_dynamic_properties": true
+     },
+     {
+      "key": "spreadsheet",
+      "label": "Spreadsheet",
+      "type": "string",
+      "required": true,
+      "format": "SELECT",
+      "is_dynamic_enum": true
+     }
+    ]
+   }
+  ]
+ }
+]
+
+>>> ids detectados: {'ordenes': None, 'lecturas_oro': None}
+
+>>> Líneas sugeridas para tu .env:
+VIGIA_WS_ORDENES=???
+VIGIA_WS_LECTURAS=???

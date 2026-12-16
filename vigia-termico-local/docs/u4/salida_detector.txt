@@ -1,0 +1,6 @@
+P1 C07: ALARMA           t5=70.33 i5=90.82 faltantes=0 -> agente
+P2 C03: NORMAL           t5=41.48 i5=52.12 faltantes=0 -> END (no gasta modelo)
+P3 C15: ALARMA           t5=62.26 i5=67.46 faltantes=0 -> agente
+P4 C01: NORMAL           t5=39.64 i5=44.2 faltantes=1 -> END (no gasta modelo)
+P5 C11: VERIFICAR_SENSOR t5=45.44 i5=146.08 faltantes=0 -> agente
+P6 C04: RECHAZADA        motivo='temperatura_C no es numérico' -> END (registrada)

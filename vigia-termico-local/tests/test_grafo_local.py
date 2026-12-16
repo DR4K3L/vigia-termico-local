@@ -1,0 +1,105 @@
+"""Recorrido completo del grafo con un modelo simulado (sin OVMS y sin red).
+
+Comprueba que, al cambiar Gemini por el modelo local, el flujo de la U4 sigue intacto:
+detector → agente → herramientas → aprobar_envio (interrupt) → envío / cola.
+"""
+import json
+from pathlib import Path
+
+import pytest
+
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
+
+from vigia import almacen_local, salida
+from vigia.grafo import construir_agente
+
+V = {v["caso"]: v for v in json.loads(
+    (Path(__file__).resolve().parents[1] / "data" / "ventanas_prueba.json").read_text(encoding="utf-8"))}
+
+
+@pytest.fixture(autouse=True)
+def base_limpia(tmp_path, monkeypatch):
+    """Cada prueba con su propia SQLite: el id OT-Cxx-AAAAMMDDhhmm se repite dentro del mismo minuto."""
+    from vigia import config
+    monkeypatch.setattr(config, "DB_LOCAL", tmp_path / "vigia_local.sqlite")
+
+
+def modelo_guion(respuestas):
+    """Devuelve las respuestas en orden, como lo haría el modelo local con temperature=0."""
+    pila = list(respuestas)
+    return RunnableLambda(lambda _mensajes: pila.pop(0))
+
+
+def _p1(agente, hilo):
+    c = {"configurable": {"thread_id": hilo}, "recursion_limit": 12}
+    s = agente.invoke({"circuito": "C07", "lecturas": V["P1"]["lecturas"], "rol": "supervisor",
+                       "consultas_turno": 0}, c)
+    return s, c
+
+
+def _guion_alarma():
+    return modelo_guion([
+        AIMessage("", tool_calls=[
+            {"name": "buscar_procedimiento", "args": {"tema": "umbral"}, "id": "t1"},
+            {"name": "guardar_borrador_orden", "args": {"circuito": "C07", "prioridad": "alta",
+                                                        "resumen": "C07 en ALARMA: t5 70.33 °C (K01). Inspección."},
+             "id": "t2"}]),
+        AIMessage("C07 en ALARMA (K01). Orden aprobada.\nID_ORDEN: OT-C07"),
+    ])
+
+
+def test_p1_alarma_pausa_y_envio_local():
+    agente = construir_agente(modelo=_guion_alarma(), checkpointer=MemorySaver())
+    s, c = _p1(agente, "C07-a")
+    assert s["estado_termico"] == "ALARMA" and "__interrupt__" in s
+    id_orden = s["__interrupt__"][0].value["pendientes"][0]["id"]
+    assert almacen_local.estado_orden(id_orden) == "pendiente_aprobacion"
+    s = agente.invoke(Command(resume="aprobar"), c)
+    assert almacen_local.estado_orden(id_orden) == "enviada"          # VIGIA_MODO=local → bandeja
+    assert id_orden in s["ordenes_enviadas"]
+
+
+def test_p1_sin_red_queda_en_cola(monkeypatch):
+    import vigia.herramientas as h
+
+    def sin_red(_orden):
+        raise ConnectionError("sin red")
+    monkeypatch.setattr(h, "enviar_correo", sin_red)
+    agente = construir_agente(modelo=_guion_alarma(), checkpointer=MemorySaver())
+    s, c = _p1(agente, "C07-b")
+    id_orden = s["__interrupt__"][0].value["pendientes"][0]["id"]
+    s = agente.invoke(Command(resume="aprobar"), c)
+    assert almacen_local.estado_orden(id_orden) == "en_cola"
+    assert any("EN_COLA" in str(m.content) for m in s["messages"])
+
+
+def test_p2_normal_no_llama_al_modelo():
+    def no_me_llames(_):
+        raise AssertionError("NORMAL no debe llamar al modelo")
+    agente = construir_agente(modelo=RunnableLambda(no_me_llames), checkpointer=MemorySaver())
+    s = agente.invoke({"circuito": "C03", "lecturas": V["P2"]["lecturas"], "rol": "supervisor"},
+                      {"configurable": {"thread_id": "C03"}})
+    assert s["estado_termico"] == "NORMAL"
+
+
+def test_guardia_activa_con_el_grafo():
+    """Con la guardia activa, el clima a un dominio no permitido no rompe el grafo."""
+    salida.activar_guardia(["mcp.zapier.com"], modo="bloquear")      # Open-Meteo fuera de la lista
+    try:
+        from vigia.herramientas import clima_fresnillo
+        assert clima_fresnillo.invoke({}).startswith("SIN_RED")
+    finally:
+        salida.desactivar_guardia()
+
+
+def test_borrador_repetido_no_vuelve_a_pedir_aprobacion():
+    """Mismo circuito y mismo minuto en otro hilo: el borrador ya existe y no se propone otro envío."""
+    agente = construir_agente(modelo=_guion_alarma(), checkpointer=MemorySaver())
+    s, c = _p1(agente, "C07-c")
+    agente.invoke(Command(resume="aprobar"), c)
+    agente2 = construir_agente(modelo=_guion_alarma(), checkpointer=MemorySaver())
+    s2, _ = _p1(agente2, "C07-d")
+    assert "__interrupt__" not in s2

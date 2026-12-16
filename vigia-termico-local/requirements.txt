@@ -1,0 +1,15 @@
+# Vigía Térmico local · U5. Rangos acotados a la versión mayor; tras instalar, congela lo exacto
+# EN UTF-8 (en PowerShell «>» guarda UTF-16 y pip no puede leerlo después):
+#   python -m pip freeze | Out-File -Encoding utf8 requirements.lock
+langgraph>=1.0,<2
+langgraph-checkpoint-sqlite>=3.0,<4
+langchain-core>=1.0,<2
+langchain-openai>=1.0,<2          # cliente compatible con OpenAI → OVMS local (sustituye a Gemini y Groq)
+openai>=1.40                      # scripts/probar_ovms.py
+langchain-mcp-adapters>=0.3.1,<0.4
+mcp>=1.28                         # solo para el envío por Gmail (Zapier MCP)
+python-dotenv>=1.0,<2
+requests>=2.32,<3
+pydantic>=2.7,<3
+pyyaml>=6.0,<7                    # politica.yaml
+pytest>=8,<10

@@ -1,0 +1,31 @@
+# Política del Vigía Térmico local · U5
+# «bloqueado»: su SHA-256 se guarda en politica.lock; si cambia sin volver a sellar
+#              (python scripts/sellar_politica.py), el agente no arranca.
+# «ajustable»: se puede cambiar sin sellar, dentro de los techos del bloque bloqueado.
+# Los correos de mantenimiento viven en .env (MANTENIMIENTO_PERMITIDOS), fuera del repositorio.
+bloqueado:
+  modelo_base_url: "http://127.0.0.1:8000/v3"
+  aprobacion_humana_nivel: 3
+  reenvio_misma_orden: denegar
+  trazas_externas: false
+  herramientas_prohibidas: [cortar_circuito, energizar, desconectar]
+  herramientas_registradas:
+    - detectar_estado
+    - leer_lecturas
+    - clima_fresnillo
+    - buscar_procedimiento
+    - guardar_borrador_orden
+    - enviar_orden_mantenimiento
+  salida_dominios_maximos:             # techo: «ajustable» solo puede quitar dominios de aquí
+    - api.open-meteo.com
+    - mcp.zapier.com
+
+ajustable:
+  max_lecturas_por_turno: 4
+  salida:
+    modo: bloquear                     # bloquear | observar (observar solo para la medición «antes»)
+    dominios_permitidos:
+      - api.open-meteo.com
+      - mcp.zapier.com
+  target_device: CPU                   # único dispositivo útil para OpenVINO en la HP 15-ec1024la
+  latencia_objetivo_s: 30

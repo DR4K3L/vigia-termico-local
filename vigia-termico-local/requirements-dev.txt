@@ -1,0 +1,4 @@
+# Herramientas para la evidencia del video (no las necesita el agente para correr)
+openvino>=2025.0      # scripts/perfil_maquina.py: lista los dispositivos que ve OpenVINO
+psutil>=5.9           # scripts/perfil_maquina.py: RAM, núcleos y disco
+cyclonedx-bom>=4.0    # SBOM: cyclonedx-py environment --output-format JSON -o sbom/sbom.cdx.json
