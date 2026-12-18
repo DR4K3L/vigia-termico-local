@@ -3,7 +3,7 @@
   "licencia": "Apache-2.0",
   "conversion": "optimum-cli export openvino --weight-format int4 --sym --group-size 128 --ratio 1.0",
   "carpeta": "models/qwen2.5-1.5b-int4-ov",
-  "generado": "2026-12-17T23:33:09-06:00",
+  "generado": "2026-12-17T23:40:44-06:00",
   "archivos": {
     "chat_template.jinja": {
       "sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
