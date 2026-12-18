@@ -18,3 +18,5 @@ class Estado(TypedDict, total=False):
     aprobadas: list[str]                      # tool_call_id aprobados por el supervisor
     borrador_pendiente: str | None            # id_orden guardado que espera la decisión humana
     bloqueado: bool                           # falla contenida: espera a una persona
+    borrador_evento: str | None               # V2: borrador ya guardado (o existente) para este evento
+    respaldo_usado: bool                      # V2: el código guardó el borrador porque el modelo no lo hizo

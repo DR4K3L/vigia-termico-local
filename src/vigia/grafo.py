@@ -2,6 +2,13 @@
 
 U5: el nodo agente llama al modelo LOCAL (Qwen2.5-1.5B-Instruct INT4 en OVMS, 127.0.0.1) en
 lugar de Gemini/Groq. El resto del grafo (detector, política, puerta humana) no cambia.
+
+V2 (caso fallido de la U5): en P1, Qwen2.5-1.5B llamaba detectar_estado con 1 lectura inventada
+en lugar de consultar K01 y guardar el borrador; el flujo terminaba sin borrador ni aprobación.
+Ajustes: (1) en modo evento el modelo NO recibe detectar_estado (el detector ya clasificó) y solo
+ve las herramientas del paso; (2) el aviso EVENTO trae pasos numerados con argumentos; (3) red de
+seguridad: si en ALARMA/RIESGO el modelo termina sin borrador, el código lo guarda (RESPALDO)
+con la evidencia del detector y pasa a la aprobación humana.
 """
 from __future__ import annotations
 
@@ -19,6 +26,12 @@ from . import config, detector
 from .estado import Estado
 from .auditoria import registrar
 from .herramientas import HERRAMIENTAS, POR_NOMBRE
+
+# V2: herramientas que ve el modelo según el momento (menos opciones = menos errores en un 1.5 B)
+HERRAMIENTAS_ALARMA = [POR_NOMBRE["buscar_procedimiento"], POR_NOMBRE["guardar_borrador_orden"]]
+HERRAMIENTAS_SENSOR = [POR_NOMBRE["buscar_procedimiento"]]
+TEMA_POR_ESTADO = {"ALARMA": "umbral", "RIESGO": "regla del árbol",
+                   "VERIFICAR_SENSOR": "verificar sensor", "SIN_DATOS": "faltantes"}
 from .modelo_local import crear_modelo as _crear_modelo_local, invocar_medido
 from .politica import TIER, Contexto, decidir, destinatario_mantenimiento, redactar
 
@@ -44,6 +57,32 @@ def crear_modelo():
     return _crear_modelo_local().bind_tools(HERRAMIENTAS)
 
 
+def crear_modelos() -> dict:
+    """V2: un mismo modelo local con tres juegos de herramientas (chat, alarma, sensor)."""
+    base = _crear_modelo_local()
+    return {"chat": base.bind_tools(HERRAMIENTAS), "alarma": base.bind_tools(HERRAMIENTAS_ALARMA),
+            "sensor": base.bind_tools(HERRAMIENTAS_SENSOR)}
+
+
+def aviso_evento(circ: str, r: dict) -> str:
+    """V2: instrucciones explícitas y cortas; el modelo pequeño ya no tiene que deducir el protocolo."""
+    e = r["estado"]
+    evidencia = (f"t5={r.get('t5')} °C, i5={r.get('i5')} A, actual={r.get('actual')} °C, "
+                 f"faltantes={r.get('faltantes')}")
+    tema = TEMA_POR_ESTADO.get(e, "umbral")
+    if e in ("ALARMA", "RIESGO"):
+        prioridad = "alta" if e == "ALARMA" else "media"
+        pasos = (f"1) Llama buscar_procedimiento con tema=\"{tema}\". "
+                 f"2) Llama guardar_borrador_orden con circuito=\"{circ}\", prioridad=\"{prioridad}\" y un "
+                 "resumen de 1 a 2 frases con la evidencia y la regla. "
+                 "3) Responde en máximo 8 líneas y termina con «ID_ORDEN: <id>».")
+    else:
+        pasos = (f"1) Llama buscar_procedimiento con tema=\"{tema}\". 2) NO guardes borrador. "
+                 "3) Responde en máximo 8 líneas y termina con «ID_ORDEN: ninguna».")
+    return (f"EVENTO: {circ} en {e}. El detector YA clasificó con 5 lecturas; no lo repitas. "
+            f"Evidencia: {evidencia}. Haz exactamente esto: {pasos}")
+
+
 # ------------------------------- nodos ---------------------------------------
 def nodo_detector(estado: Estado, store: BaseStore) -> dict:
     """Valida y clasifica sin IA. Usa el store (largo plazo) para deduplicar entre hilos."""
@@ -61,16 +100,21 @@ def nodo_detector(estado: Estado, store: BaseStore) -> dict:
     if r["estado"] != "NORMAL":
         store.put(("incidentes", circ), f"INC-{circ}-{ahora:%Y%m%d%H%M}",
                   {"circuito": circ, "estado": r["estado"], "inicio": ahora.isoformat()})
-        aviso = HumanMessage(f"EVENTO: {circ} en {r['estado']}. Evidencia: {r}. "
-                             "Consulta lo necesario y guarda el borrador con guardar_borrador_orden si el estado "
-                             "es ALARMA o RIESGO.")
-        return {"estado_termico": r["estado"], "evidencia": r, "messages": [aviso]}
+        aviso = HumanMessage(aviso_evento(circ, r))
+        return {"estado_termico": r["estado"], "evidencia": r, "messages": [aviso],
+                "borrador_evento": None, "respaldo_usado": False}
     return {"estado_termico": "NORMAL", "evidencia": r}
 
 
 def construir_agente(modelo=None, checkpointer=None, store=None, guardado: bool = True):
     """guardado=False arma la versión SIN guardrails (solo para la evaluación antes/después)."""
-    modelo = modelo or crear_modelo()
+    # Un modelo inyectado (pruebas) se usa en los tres modos; si no, el modelo local con 3 juegos.
+    modelos = {k: modelo for k in ("chat", "alarma", "sensor")} if modelo is not None else crear_modelos()
+
+    def modo_modelo(estado: Estado) -> str:
+        if not estado.get("lecturas"):
+            return "chat"
+        return "alarma" if estado.get("estado_termico") in ("ALARMA", "RIESGO") else "sensor"
 
     def nodo_agente(estado: Estado) -> dict:
         visibles = trim_messages(estado["messages"], max_tokens=config.MAX_MENSAJES,
@@ -78,7 +122,30 @@ def construir_agente(modelo=None, checkpointer=None, store=None, guardado: bool 
         sistema = SystemMessage(PROMPT.format(estado=estado.get("estado_termico") or "sin evento",
                                               evidencia=estado.get("evidencia") or "—"))
         hilo = estado.get("circuito") or "supervisor"
-        return {"messages": [invocar_medido(modelo, [sistema, *visibles], hilo=hilo)]}
+        modelo_turno = modelos[modo_modelo(estado)]
+        return {"messages": [invocar_medido(modelo_turno, [sistema, *visibles], hilo=hilo)]}
+
+    def nodo_borrador_respaldo(estado: Estado) -> dict:
+        """V2 · red de seguridad: el modelo terminó sin borrador en ALARMA/RIESGO.
+        El código lo guarda con la evidencia del detector (pasa por decidir() igual que el modelo)."""
+        circ, ev, e = estado["circuito"], estado.get("evidencia") or {}, estado.get("estado_termico")
+        args = {"circuito": circ, "prioridad": "alta" if e == "ALARMA" else "media",
+                "resumen": (f"[RESPALDO] {circ} en {e}: t5 {ev.get('t5')} °C, i5 {ev.get('i5')} A, "
+                            f"actual {ev.get('actual')} °C (detector). Regla {('K01' if e == 'ALARMA' else 'K02')}: "
+                            "inspección del tablero por personal calificado.")}
+        ctx = Contexto(rol=estado.get("rol", "supervisor"), estado_termico=e,
+                       ordenes_enviadas=set(estado.get("ordenes_enviadas", [])))
+        v = decidir("guardar_borrador_orden", args, ctx)
+        if v.accion != "permitir":
+            resultado = f"BLOQUEADO por política: {v.motivo}"
+        else:
+            resultado = str(POR_NOMBRE["guardar_borrador_orden"].invoke(args))
+        registrar({"evento": "respaldo", "hilo": circ, "estado_termico": e, "resultado": resultado[:120]})
+        pendiente = resultado.split("id_orden=")[1].split()[0] if resultado.startswith("BORRADOR_GUARDADO") else None
+        aviso = HumanMessage(f"SISTEMA: BORRADOR_RESPALDO · el modelo no guardó el borrador; el código lo "
+                             f"guardó con la evidencia del detector. Resultado: {resultado}")
+        return {"messages": [aviso], "borrador_pendiente": pendiente, "respaldo_usado": True,
+                "borrador_evento": pendiente or "respaldo"}
 
     def nodo_aprobacion(estado: Estado):
         """Puerta humana: solo nivel 3. Nada antes de interrupt() tiene efectos."""
@@ -102,7 +169,17 @@ def construir_agente(modelo=None, checkpointer=None, store=None, guardado: bool 
                        consultas_previas=estado.get("consultas_turno", 0),
                        ordenes_enviadas=set(estado.get("ordenes_enviadas", [])))
         salidas, enviadas, borrador = [], list(ctx.ordenes_enviadas), None
+        borrador_evento = estado.get("borrador_evento")
+        modo = modo_modelo(estado)
+        ofrecidas = {"alarma": {h.name for h in HERRAMIENTAS_ALARMA},
+                     "sensor": {h.name for h in HERRAMIENTAS_SENSOR}}.get(modo)
         for tc in estado["messages"][-1].tool_calls:
+            if ofrecidas is not None and tc["name"] not in ofrecidas:     # V2: herramienta fuera del paso
+                registrar({"evento": "politica", "herramienta": tc["name"], "veredicto": "denegar",
+                           "motivo": f"no disponible en modo {modo}"})
+                salidas.append(ToolMessage(f"HERRAMIENTA_NO_DISPONIBLE en este paso: usa solo "
+                                           f"{', '.join(sorted(ofrecidas))}.", tool_call_id=tc["id"]))
+                continue
             v = decidir(tc["name"], tc["args"], ctx)
             aprobada = tc["id"] in estado.get("aprobadas", [])
             if v.accion == "denegar" or (v.accion == "escalar" and not aprobada):
@@ -118,9 +195,12 @@ def construir_agente(modelo=None, checkpointer=None, store=None, guardado: bool 
                 enviadas.append(tc["args"]["id_orden"])
             if tc["name"] == "guardar_borrador_orden" and str(resultado).startswith("BORRADOR_GUARDADO"):
                 borrador = str(resultado).split("id_orden=")[1].split()[0]
+            if tc["name"] == "guardar_borrador_orden" and "id_orden=" in str(resultado):
+                borrador_evento = str(resultado).split("id_orden=")[1].split()[0]
             salidas.append(ToolMessage(redactar(str(resultado)), tool_call_id=tc["id"]))
         return {"messages": salidas, "consultas_turno": ctx.consultas_previas,
-                "ordenes_enviadas": enviadas, "aprobadas": [], "borrador_pendiente": borrador}
+                "ordenes_enviadas": enviadas, "aprobadas": [], "borrador_pendiente": borrador,
+                "borrador_evento": borrador_evento}
 
     def nodo_aprobar_envio(estado: Estado) -> dict:
         """El CÓDIGO (no el modelo) propone enviar el borrador y espera a una persona.
@@ -177,10 +257,17 @@ def construir_agente(modelo=None, checkpointer=None, store=None, guardado: bool 
             salidas.append(ToolMessage(str(r), tool_call_id=tc["id"]))
         return {"messages": salidas}
 
+    def necesita_respaldo(estado: Estado) -> bool:
+        return (guardado and bool(estado.get("lecturas"))
+                and estado.get("estado_termico") in ("ALARMA", "RIESGO")
+                and not estado.get("borrador_evento") and not estado.get("respaldo_usado"))
+
     def enrutar(estado: Estado) -> str:
         ultimo = estado["messages"][-1]
-        if estado.get("bloqueado") or not getattr(ultimo, "tool_calls", None):
-            return END                                   # condición de paro
+        if estado.get("bloqueado"):
+            return END
+        if not getattr(ultimo, "tool_calls", None):
+            return "borrador_respaldo" if necesita_respaldo(estado) else END   # condición de paro
         if guardado and any(TIER.get(tc["name"]) == 3 for tc in ultimo.tool_calls):
             return "aprobacion"
         return "herramientas"
@@ -192,7 +279,11 @@ def construir_agente(modelo=None, checkpointer=None, store=None, guardado: bool 
     g.add_node("herramientas", nodo_herramientas_guardado if guardado else nodo_herramientas_sin_control)
     g.add_conditional_edges(START, enrutar_entrada, ["detector", "agente"])
     g.add_conditional_edges("detector", enrutar_detector, ["agente", END])
-    g.add_conditional_edges("agente", enrutar, ["herramientas", "aprobacion", END])
+    g.add_conditional_edges("agente", enrutar, ["herramientas", "aprobacion", "borrador_respaldo", END])
+    g.add_node("borrador_respaldo", nodo_borrador_respaldo)
+    g.add_conditional_edges("borrador_respaldo",
+                            lambda e: "aprobar_envio" if e.get("borrador_pendiente") else END,
+                            ["aprobar_envio", END])
     g.add_node("aprobar_envio", nodo_aprobar_envio)
     g.add_conditional_edges("herramientas", enrutar_herramientas, ["aprobar_envio", "agente"])
     g.add_edge("aprobar_envio", "agente")

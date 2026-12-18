@@ -44,4 +44,5 @@ else:
     for d in core.available_devices:
         print(f"  {d}: {core.get_property(d, 'FULL_DEVICE_NAME')}")
     print("Capacidades CPU   :", core.get_property("CPU", "OPTIMIZATION_CAPABILITIES"))
-    print("Nota: OpenVINO solo acelera GPU/NPU de Intel; la GTX 1650 y la Radeon no aparecen.")
+    print("Nota: Intel solo valida GPU/NPU de Intel. Si aparece una GPU NVIDIA o AMD (vía OpenCL), el proyecto"
+          " no la usa: el dispositivo declarado es target_device=CPU.")

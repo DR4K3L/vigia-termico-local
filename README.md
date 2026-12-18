@@ -16,6 +16,7 @@ la consulta de clima (Open-Meteo). Ver `SOVEREIGNTY.md`.
 | Envío | Gmail vía Zapier MCP | Gmail vía Zapier MCP **solo tras aprobar**; sin red queda **en cola** |
 | Trazas | LangSmith | **`logs/auditoria.jsonl`** (local) |
 | Controles nuevos | — | política sellada (`politica.yaml` + `politica.lock`), skills validadas, guardia de salida |
+| V2 (caso fallido) | — | en eventos el modelo solo ve las herramientas del paso; aviso con pasos explícitos; `borrador_respaldo` si el modelo no guarda el borrador |
 
 Probado en: HP Pavilion Gaming 15-ec1024la · AMD Ryzen 7 4800H · 8 GB RAM · Windows 11.
 La GTX 1650 y la Radeon integrada **no** se usan: OpenVINO solo acelera GPU/NPU de Intel. Ver `HARDWARE_PLAN.md`.
@@ -34,7 +35,7 @@ python -m venv .venv
 pip install -r requirements.lock        # o requirements.txt si aún no hay lock
 pip install -r requirements-dev.txt     # perfil de máquina y SBOM (opcional)
 copy .env.example .env                  # VIGIA_MODO=local no necesita ninguna llave
-pytest -q                               # 38+ pruebas sin modelo ni red
+pytest -q                               # 42 pruebas sin modelo ni red
 ```
 
 ## 3. Servidor del modelo (OVMS)
@@ -61,6 +62,7 @@ Model card: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct (Apache 2.0).
 ## 5. Ejecutar
 ```powershell
 scripts\iniciar_ovms.bat                 # terminal 1: OVMS solo en 127.0.0.1:8000, CPU
+                                         # otro modelo: scripts\iniciar_ovms.bat models\qwen2.5-1.5b-int8-ov
 python scripts\probar_ovms.py            # terminal 2: debe mostrar tool_calls
 python main.py evento data\ventanas_prueba.json --caso P1 --nuevo
 python main.py chat --nuevo

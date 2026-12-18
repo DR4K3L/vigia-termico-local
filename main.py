@@ -5,6 +5,7 @@
   python main.py evento data/ventanas_prueba.json [--caso P1] [--nuevo]
                                                          # ventanas de 5 lecturas; --nuevo = hilos limpios
   python main.py despachar                               # envía las órdenes aprobadas que quedaron en cola
+  python main.py reanudar C07                            # retoma un hilo pausado (p. ej. tras reiniciar OVMS)
 
 Al arrancar: verifica el sello de politica.yaml, valida las herramientas registradas y
 activa la guardia de salida (lista de dominios permitidos). OVMS debe estar corriendo
@@ -16,6 +17,8 @@ import time
 from datetime import datetime
 
 sys.path.insert(0, "src")
+# V2: salida línea por línea; si el proceso termina mal en Windows, no se pierde lo ya impreso
+sys.stdout.reconfigure(line_buffering=True)
 
 from vigia import config  # noqa: E402  (carga .env antes que todo)
 from vigia.auditoria import RUTA_LOG  # noqa: E402
@@ -110,6 +113,24 @@ def main() -> None:
             print(f"   {k}: {v}")
         return
     agente = construir_agente()
+    if modo == "reanudar":                                  # R3: continuar un hilo pausado tras reiniciar
+        hilo = sys.argv[2] if len(sys.argv) > 2 else "C07"
+        c = cfg(hilo, "reanudar")
+        estado = agente.get_state(c)
+        if not estado.next:
+            print(f"El hilo {hilo} no tiene nada pendiente.")
+            return
+        pend = [i.value for t in estado.tasks for i in t.interrupts]
+        print(f"⏯ Hilo {hilo} recuperado del checkpoint SQLite. Pendiente: {json.dumps(pend, ensure_ascii=False)}")
+        decision = input("¿aprobar o rechazar? ").strip().lower()
+        previos = len(estado.values.get("messages", []))
+        try:
+            salida = agente.invoke(Command(resume=decision), c)
+        except OVMSNoDisponible as e:
+            print(f"⛔ {e}")
+            return
+        mostrar(salida, previos)
+        return
     if modo == "grafo":
         mermaid = agente.get_graph().draw_mermaid()
         (config.RAIZ / "docs" / "u5").mkdir(parents=True, exist_ok=True)

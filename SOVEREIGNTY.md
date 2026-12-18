@@ -30,12 +30,12 @@
 - Destinatarios: `MANTENIMIENTO_PERMITIDOS` en `.env`.
 
 ## Evidencia (verificado)
-- `netstat -ano | findstr :8000` → `127.0.0.1:8000 LISTENING`: `<captura>`
-- P1 con el Wi-Fi apagado → ALARMA, borrador, aprobación, `EN_COLA`: `<captura>`
-- `logs/auditoria.jsonl` con `"veredicto": "sin_red"` y `"denegar"`: `<captura>`
-- Guardia de salida antes/después: salidas fuera de lista `<x>` → `0`; casos legítimos `2/2`.
-- SBOM `sbom/sbom.cdx.json` (`<x>` componentes) · `MODEL_MANIFEST.json` · `dist/SHA256SUMS.txt`.
-- Instalación en carpeta limpia: `pytest <x> passed`, P1 completo.
+- `netstat -ano | findstr :8000` → `TCP 127.0.0.1:8000 0.0.0.0:0 LISTENING 8340` (18 dic 2026).
+- Sin red: `ping 8.8.8.8` en modo avión → «Host de destino inaccesible». P1 (V2) sin red hasta `EN_COLA`: `<pendiente>`
+- `logs/auditoria.jsonl`: 491 líneas; 6 salidas `denegar`; 46 errores de conexión con OVMS detenido (E2) sin caída del agente; `sin_red`: `<pendiente con la corrida V2>`
+- Guardia de salida antes/después: salidas fuera de lista 3 → 0; casos legítimos 2/2.
+- SBOM `sbom/sbom.cdx.json` (`<x>` componentes) · `MODEL_MANIFEST.json` · zip `F72F722FB8102B9102FEB1DED116E11BFF2C1C057F3C47EB0E70CE785A24C956`.
+- Instalación en carpeta limpia: hash verificado en `C:\limpio`; `pytest <x> passed` y P1: `<pendiente>`.
 
 ## Basado en confianza (no verificado)
 Seguridad de los pesos de Qwen (verifico que no cambien, no que sean seguros), binarios de OVMS,
@@ -47,4 +47,4 @@ sola máquina. **NO liberado** para operación real en planta hasta contar con: 
 sistema operativo, correo interno en lugar de Zapier, validación con sensores reales (ESP32), revisión
 de privacidad (LFPDPPP) y prueba de carga con eventos simultáneos.
 
-Responsable: Erick David Colin Olmedo · Fecha: `<fecha>`
+Responsable: Erick David Colin Olmedo · Fecha: 18 de diciembre de 2026

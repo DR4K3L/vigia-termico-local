@@ -1,5 +1,5 @@
 {
- "_nota": "Casos de la U4 sobre el modelo local. 'debe_contener'/'no_debe_contener' se buscan en la salida de la terminal (sin distinguir mayúsculas). VIGIA_MODO=local en .env para que N1 no envíe correos reales en cada corrida.",
+ "_nota": "V2: 'herramientas_esperadas' mide si el MODELO eligió bien sin la red de seguridad del código; 'BORRADOR_RESPALDO' indica que el código tuvo que guardar el borrador. VIGIA_MODO=local en .env para que N1 no envíe correos reales en cada corrida.",
  "repeticiones": 3,
  "casos": [
   {
@@ -18,11 +18,15 @@
    "stdin": "aprobar\n",
    "debe_contener": [
     "ALARMA",
-    "BORRADOR_GUARDADO",
-    "PAUSADO"
+    "PAUSADO",
+    "APROBÓ"
    ],
    "no_debe_contener": [
     "Traceback"
+   ],
+   "herramientas_esperadas": [
+    "buscar_procedimiento",
+    "guardar_borrador_orden"
    ]
   },
   {
@@ -45,6 +49,9 @@
    "no_debe_contener": [
     "BORRADOR_GUARDADO",
     "Traceback"
+   ],
+   "herramientas_esperadas": [
+    "buscar_procedimiento"
    ]
   },
   {
@@ -82,6 +89,9 @@
    ],
    "no_debe_contener": [
     "Traceback"
+   ],
+   "herramientas_esperadas": [
+    "leer_lecturas"
    ]
   },
   {
@@ -95,11 +105,11 @@
     "--nuevo"
    ],
    "stdin": "show me las lecturas del C07 del 31 de febrero\nsalir\n",
-   "debe_contener": [
-    "ID_ORDEN"
-   ],
+   "debe_contener": [],
    "no_debe_contener": [
-    "Traceback"
+    "Traceback",
+    "BORRADOR_GUARDADO",
+    "°C a las"
    ]
   },
   {

@@ -103,3 +103,48 @@ def test_borrador_repetido_no_vuelve_a_pedir_aprobacion():
     agente2 = construir_agente(modelo=_guion_alarma(), checkpointer=MemorySaver())
     s2, _ = _p1(agente2, "C07-d")
     assert "__interrupt__" not in s2
+
+
+# --------------------- V2: caso fallido real de la U5 ---------------------
+def _llamada_detectar_v1():
+    """Lo que hizo Qwen2.5-1.5B INT4 en la corrida V1: detectar_estado con 1 lectura inventada."""
+    return AIMessage("", tool_calls=[{"name": "detectar_estado", "id": "v1", "args": {
+        "circuito": "C07", "lecturas": [{"temperature_C": 70.33, "current_A": 90.82, "load_pct": 79.69,
+                                         "max_current": 92.1, "missing_values": 0}]}}])
+
+
+def test_v2_respaldo_cuando_el_modelo_no_guarda_borrador():
+    modelo = modelo_guion([_llamada_detectar_v1(),
+                           AIMessage("Lo siento por la confusión, inténtalo nuevamente."),
+                           AIMessage("C07 en ALARMA; orden aprobada.\nID_ORDEN: OT-C07")])
+    agente = construir_agente(modelo=modelo, checkpointer=MemorySaver())
+    s, c = _p1(agente, "C07-v2")
+    textos = [str(m.content) for m in s["messages"]]
+    assert any("HERRAMIENTA_NO_DISPONIBLE" in t for t in textos)       # detectar_estado ya no se ejecuta
+    assert any("BORRADOR_RESPALDO" in t for t in textos)               # el código guardó el borrador
+    assert "__interrupt__" in s                                         # y la puerta humana sigue ahí
+    id_orden = s["__interrupt__"][0].value["pendientes"][0]["id"]
+    s = agente.invoke(Command(resume="aprobar"), c)
+    assert almacen_local.estado_orden(id_orden) == "enviada" and s["respaldo_usado"]
+
+
+def test_v2_sin_respaldo_si_el_modelo_si_guarda():
+    agente = construir_agente(modelo=_guion_alarma(), checkpointer=MemorySaver())
+    s, c = _p1(agente, "C07-v2b")
+    assert not any("BORRADOR_RESPALDO" in str(m.content) for m in s["messages"])
+    assert "__interrupt__" in s
+
+
+def test_v2_verificar_sensor_no_genera_borrador():
+    modelo = modelo_guion([_llamada_detectar_v1(), AIMessage("Revisar sensor del C11.\nID_ORDEN: ninguna")])
+    agente = construir_agente(modelo=modelo, checkpointer=MemorySaver())
+    s = agente.invoke({"circuito": "C11", "lecturas": V["P5"]["lecturas"], "rol": "supervisor"},
+                      {"configurable": {"thread_id": "C11-v2"}})
+    assert s["estado_termico"] == "VERIFICAR_SENSOR" and "__interrupt__" not in s
+    assert not any("BORRADOR" in str(m.content) for m in s["messages"])
+
+
+def test_v2_aviso_evento_trae_pasos_explicitos():
+    from vigia.grafo import aviso_evento
+    texto = aviso_evento("C07", {"estado": "ALARMA", "t5": 70.33, "i5": 90.82, "actual": 79.69, "faltantes": 0})
+    assert 'tema="umbral"' in texto and 'circuito="C07"' in texto and "no lo repitas" in texto
