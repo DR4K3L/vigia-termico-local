@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	detector(detector)
+	agente(agente)
+	aprobacion(aprobacion)
+	herramientas(herramientas)
+	aprobar_envio(aprobar_envio)
+	__end__([<p>__end__</p>]):::last
+	__start__ -.-> agente;
+	__start__ -.-> detector;
+	agente -.-> __end__;
+	agente -.-> aprobacion;
+	agente -.-> herramientas;
+	aprobacion -.-> agente;
+	aprobacion -.-> herramientas;
+	aprobar_envio --> agente;
+	detector -.-> __end__;
+	detector -.-> agente;
+	herramientas -.-> agente;
+	herramientas -.-> aprobar_envio;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
