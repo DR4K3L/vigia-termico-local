@@ -1,0 +1,106 @@
+{
+  "modelo_base": "Qwen/Qwen2.5-1.5B-Instruct",
+  "licencia": "Apache-2.0",
+  "conversion": "optimum-cli export openvino --weight-format int4 --sym --group-size 128 --ratio 1.0",
+  "carpeta": "models/qwen2.5-1.5b-int4-ov",
+  "generado": "2026-12-17T18:07:10-06:00",
+  "archivos": {
+    "chat_template.jinja": {
+      "sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "bytes": 2507
+    },
+    "config.json": {
+      "sha256": "2fcda04db9ca05d761dc551fedb514931b2d1af552ea1296645932d471c747ad",
+      "bytes": 1373
+    },
+    "generation_config.json": {
+      "sha256": "6eb1507b996dc68c6564808488e1210e4dadef17122348cc2513f60f747d5f01",
+      "bytes": 242
+    },
+    "openvino_config.json": {
+      "sha256": "14eaea50853fded414ffe2d798a62bd5496d18ece76352e6e001d200670d6ec3",
+      "bytes": 451
+    },
+    "openvino_detokenizer.bin": {
+      "sha256": "48a77783e702f2d1d99ef03bcf57ad81fb282f1cb617789583101abafae10295",
+      "bytes": 2189640
+    },
+    "openvino_detokenizer.xml": {
+      "sha256": "0b170a0a18156c9061efde2d06613c5e9d04269e400ebc8d3fc08888b6a52e6f",
+      "bytes": 9935
+    },
+    "openvino_model.bin": {
+      "sha256": "44f8197e1ef18cff16769ec2d551d047fc29d4bdb5d8d280c84ff532c3657ea1",
+      "bytes": 909864672
+    },
+    "openvino_model.xml": {
+      "sha256": "09bd5125c76e817f02a81820e22368eb0f7125f816d66ebd7f8771ec69258e2f",
+      "bytes": 2450680
+    },
+    "openvino_tokenizer.bin": {
+      "sha256": "23ef4c94b0dd6d12cc786f2e16e670cb84734a9cdc3d30e729b76925737056ce",
+      "bytes": 5588624
+    },
+    "openvino_tokenizer.xml": {
+      "sha256": "d75a1f0ba851d3a24e8b16d78c8b63c73663cc13fd47fd04ffef85b634dfa503",
+      "bytes": 28523
+    },
+    "qwen2.5-1.5b-int4-ov/chat_template.jinja": {
+      "sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "bytes": 2507
+    },
+    "qwen2.5-1.5b-int4-ov/config.json": {
+      "sha256": "2fcda04db9ca05d761dc551fedb514931b2d1af552ea1296645932d471c747ad",
+      "bytes": 1373
+    },
+    "qwen2.5-1.5b-int4-ov/generation_config.json": {
+      "sha256": "6eb1507b996dc68c6564808488e1210e4dadef17122348cc2513f60f747d5f01",
+      "bytes": 242
+    },
+    "qwen2.5-1.5b-int4-ov/openvino_config.json": {
+      "sha256": "14eaea50853fded414ffe2d798a62bd5496d18ece76352e6e001d200670d6ec3",
+      "bytes": 451
+    },
+    "qwen2.5-1.5b-int4-ov/openvino_detokenizer.bin": {
+      "sha256": "48a77783e702f2d1d99ef03bcf57ad81fb282f1cb617789583101abafae10295",
+      "bytes": 2189640
+    },
+    "qwen2.5-1.5b-int4-ov/openvino_detokenizer.xml": {
+      "sha256": "0b170a0a18156c9061efde2d06613c5e9d04269e400ebc8d3fc08888b6a52e6f",
+      "bytes": 9935
+    },
+    "qwen2.5-1.5b-int4-ov/openvino_model.bin": {
+      "sha256": "44f8197e1ef18cff16769ec2d551d047fc29d4bdb5d8d280c84ff532c3657ea1",
+      "bytes": 909864672
+    },
+    "qwen2.5-1.5b-int4-ov/openvino_model.xml": {
+      "sha256": "09bd5125c76e817f02a81820e22368eb0f7125f816d66ebd7f8771ec69258e2f",
+      "bytes": 2450680
+    },
+    "qwen2.5-1.5b-int4-ov/openvino_tokenizer.bin": {
+      "sha256": "23ef4c94b0dd6d12cc786f2e16e670cb84734a9cdc3d30e729b76925737056ce",
+      "bytes": 5588624
+    },
+    "qwen2.5-1.5b-int4-ov/openvino_tokenizer.xml": {
+      "sha256": "d75a1f0ba851d3a24e8b16d78c8b63c73663cc13fd47fd04ffef85b634dfa503",
+      "bytes": 28523
+    },
+    "qwen2.5-1.5b-int4-ov/tokenizer.json": {
+      "sha256": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+      "bytes": 11421892
+    },
+    "qwen2.5-1.5b-int4-ov/tokenizer_config.json": {
+      "sha256": "2e3bd3cb5055f7a903a54e7062b2fd14d21b70f4174c3ffcd9fc81ec50a25631",
+      "bytes": 693
+    },
+    "tokenizer.json": {
+      "sha256": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+      "bytes": 11421892
+    },
+    "tokenizer_config.json": {
+      "sha256": "2e3bd3cb5055f7a903a54e7062b2fd14d21b70f4174c3ffcd9fc81ec50a25631",
+      "bytes": 693
+    }
+  },
+  "tamano_total_gb": 1.735
+}
